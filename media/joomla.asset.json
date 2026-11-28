@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mod_qliframe",
+  "version": "2.0.0",
+  "description": "mod_qliframe: iframe after consent",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "mod_qliframe",
+      "type": "style",
+      "uri": "mod_qliframe/styles.css",
+      "version": "2.0.0"
+    },
+    {
+      "name": "mod_qliframe",
+      "type": "script",
+      "uri": "mod_qliframe/script.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true},
+      "version": "2.0.0"
+    }
+  ]
+}

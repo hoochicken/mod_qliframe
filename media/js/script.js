@@ -1,6 +1,6 @@
 /*
 @package		mod_qliframe
-@copyright	Copyright (C) 2024 ql.de All rights reserved.
+@copyright	Copyright (C) 2026 ql.de All rights reserved.
 @author 		Mareike Riegel mareike.riegel@ql.de
 @license		GNU General Public License version 2 or later; see LICENSE.txt
 */
@@ -108,6 +108,8 @@ function qliframeLoadIframe3ClickSolution(uniquefier, iframe_url, iframe_attribu
   // disable button
   let buttonId = 'qliframe_button_' + uniquefier;
   qliframeDisableButton(buttonId);
+
+  recieveQliframeAjax(iframe_url);
 }
 
 /**
@@ -160,6 +162,8 @@ function qliframeLoadIframe100ClickSolution(uniquefier, iframe_url, iframe_attri
   // disable button
   let buttonId = 'qliframe_button_' + uniquefier;
   qliframeDisableButton(buttonId);
+
+  recieveQliframeAjax(iframe_url);
 }
 
 /**
@@ -186,12 +190,13 @@ function qliframeHideElementById(elementId)
  * @param string scripts_afterclickloaded - scripts to be loaded after last click, e. g. required on vimeo
  */
 function qliframeAddScriptToDoms(scripts_afterclickloaded) {
-  let scripts = scripts_afterclickloaded.split("\n");
+  let scripts = (scripts_afterclickloaded || '').split(/\r?\n/);
 
-  let elScript = document.createElement('script');
-  elScript.setAttribute('type', 'text/javascript');
   for (let i = 0; i < scripts.length; i++) {
-    elScript.setAttribute('src', scripts[i]);
+    let src = scripts[i].trim();
+    if ('' === src) continue;
+    let elScript = document.createElement('script');
+    elScript.setAttribute('src', src);
     document.head.appendChild(elScript);
   }
 }
@@ -234,11 +239,11 @@ function qliframeEnableButton(uniquefier) {
  * @param iframe_attributes
  */
 function qliframeGetIframeHtml(iframe_url, iframe_attributes) {
-  // build iframe html
-  let htmlIframe = '<iframe src="IFRAME_URL" IFRAME_ATTRIBUTES></iframe>';
-  htmlIframe = htmlIframe.replace("IFRAME_URL", iframe_url);
-  htmlIframe = htmlIframe.replace("IFRAME_ATTRIBUTES", iframe_attributes);
-  return htmlIframe;
+  let template = document.createElement('template');
+  template.innerHTML = '<iframe ' + (iframe_attributes || '') + '></iframe>';
+  let iframe = template.content.querySelector('iframe') || document.createElement('iframe');
+  iframe.setAttribute('src', iframe_url);
+  return iframe.outerHTML;
 }
 
 /**
@@ -285,53 +290,33 @@ function qliframeEmptyWrapper(iframeId)
  */
 function qliframeDisableButton(buttonId)
 {
-  document.getElementById(buttonId).disabled = 'true';
+  let button = document.getElementById(buttonId);
+  if (null !== button) button.disabled = true;
 }
 
+/**
+ * POST to the module's com_ajax endpoint (QliframeHelper::<method>Ajax())
+ * @param string method     recieveQliframe | resetQliframeCache
+ * @param string iframe_url
+ */
+function qliframeAjax(method, iframe_url)
+{
+  let options = (window.Joomla && Joomla.getOptions) ? Joomla.getOptions('mod_qliframe', {}) : {};
+  let url = (options.ajaxUrl || 'index.php?option=com_ajax&module=qliframe&format=json') + '&method=' + encodeURIComponent(method);
+  let body = new FormData();
+  body.append('iframe_url', iframe_url || '');
+  return fetch(url, {method: 'POST', body: body, credentials: 'same-origin'}).catch(function () {});
+}
+
+/**
+ * remembers in the session that the visitor consented to the iframe's domain (option "Cache")
+ */
 function recieveQliframeAjax(iframe_url)
 {
-  let data = {iframe_url: iframe_url};
-  let url = 'index.php?option=com_ajax&module=qliframe&method=recieveQliframe&format=json';
-  let objParams = {
-    url: url,
-    type: 'post',
-    dataType: 'json',
-    format: 'raw',
-    method: 'post',
-    data: data,
-    async: true,
-    success: function (result) {
-      let moduleId = result.data.moduleId;
-      let function_name = 'qlformAfterSend_' + moduleId;
-      window[function_name](moduleId);
-    },
-    error: function (result) {
-
-    }
-  };
-  jQuery.ajax(objParams);
+  return qliframeAjax('recieveQliframe', iframe_url);
 }
 
 function resetQliframeCacheAjax(iframe_url)
 {
-  let data = {iframe_url: iframe_url};
-  let url = 'index.php?option=com_ajax&module=qliframe&method=resetQliframeCache&format=json';
-  let objParams = {
-    url: url,
-    type: 'post',
-    dataType: 'json',
-    format: 'raw',
-    method: 'post',
-    data: data,
-    async: true,
-    success: function (result) {
-      let moduleId = result.data.moduleId;
-      let function_name = 'qlformAfterSend_' + moduleId;
-      window[function_name](moduleId);
-    },
-    error: function (result) {
-
-    }
-  };
-  jQuery.ajax(objParams);
+  return qliframeAjax('resetQliframeCache', iframe_url);
 }
