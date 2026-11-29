@@ -24,6 +24,7 @@ Native Joomla 6 module: **Joomla 6 only, PHP 8.3+**. Every stored param keeps it
   `window.open()`, and is only shown when a privacy menu item is chosen.
 
 ### Fixed
+- Update server: the manifest pointed to the GitHub HTML page of `_jupdate/mod_qliframe.xml` instead of the raw file, so Joomla never found updates.
 - Option "Cache": the consent was sent with `jQuery.ajax`, which Joomla 6 pages don't load – a JS error after
   every click, nothing was remembered. Now `fetch()` to an absolute com_ajax URL (also on SEF sub pages);
   3-click and PITA solutions remember the consent, too. The session is used through Joomla's session API

@@ -11,7 +11,7 @@
 	<description>MOD_QLIFRAME_XML_DESCRIPTION</description>
 	<namespace path="src">Hoochicken\Module\Qliframe</namespace>
 	<updateservers>
-		<server type="extension" priority="1" name="qliframe - Updates">https://github.com/hoochicken/mod_qliframe/blob/main/_jupdate/mod_qliframe.xml</server>
+		<server type="extension" priority="1" name="qliframe - Updates">https://raw.githubusercontent.com/hoochicken/mod_qliframe/main/_jupdate/mod_qliframe.xml</server>
     </updateservers>
 	<files>
 		<folder module="mod_qliframe">services</folder>
